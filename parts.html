@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>器件库 · CircuitMind</title>
+  <meta name="description" content="CircuitMind 器件库：电阻、电容、二极管、三极管、MOS、运放、电源、555 定时器与数字门电路。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="page-main">
+  <div class="crumbs"><a href="index.html">首页</a> / 器件库</div>
+  <div class="page-head">
+    <h1>器件库</h1>
+    <p id="parts-count">在实验室里可以拖入的元件。点击「在实验室中搭建」会打开实验台并自动放好这个元件。</p>
+  </div>
+
+  <div class="parts-toolbar">
+    <div class="parts-search"><input id="parts-q" type="search" placeholder="搜索元件名称、符号或说明，例如：稳压、运放、AND、555…" autocomplete="off" aria-label="搜索元件"></div>
+    <select class="select" id="parts-cat" aria-label="按分类筛选"></select>
+  </div>
+
+  <div class="part-grid" id="part-grid"></div>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span>CircuitMind · 模电数电虚拟实验室</span>
+    <span><a href="index.html">首页</a> · <a href="course.html">课程</a> · <a href="lab.html">实验室</a> · <a href="guide.html">新手指南</a></span>
+  </div>
+</footer>
+
+<script src="assets/js/core/ns.js"></script>
+<script src="assets/js/core/units.js"></script>
+<script src="assets/js/core/store.js"></script>
+<script src="assets/js/engine/devices.js"></script>
+<script src="assets/js/ui/symbols.js"></script>
+<script src="assets/js/pages/common.js"></script>
+<script src="assets/js/pages/parts.js"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>新手指南 · CircuitMind</title>
+  <meta name="description" content="CircuitMind 新手指南：从 30 秒上手到仪器台、AI 助教、快捷键与仿真精度说明。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="page-main">
+  <div class="crumbs"><a href="index.html">首页</a> / 新手指南</div>
+  <div class="page-head">
+    <h1>新手指南</h1>
+    <p>从第一根导线到一次完整的仿真：如何学习、如何搭建、如何读数、如何查错。</p>
+  </div>
+
+  <div class="guide-layout">
+    <aside class="guide-toc" id="guide-toc">
+      <a href="#g-start">一、30 秒上手</a>
+      <a href="#g-tour">二、界面导览</a>
+      <a href="#g-build">三、搭建电路的步骤</a>
+      <a href="#g-keys">四、快捷键</a>
+      <a href="#g-inst">五、虚拟仪器台</a>
+      <a href="#g-ai">六、AI 助教能做什么</a>
+      <a href="#g-course">七、课程与实验怎么配合</a>
+      <a href="#g-model">八、模型与精度说明</a>
+      <a href="#g-faq">九、常见问题</a>
+      <a href="#g-data">十、隐私与数据</a>
+    </aside>
+
+    <div class="guide-main">
+      <section class="guide-section" id="g-start">
+        <h2>一、30 秒上手</h2>
+        <ol>
+          <li>在<a href="index.html">首页</a>点击「开始探索」进入<a href="lab.html">实验室</a>；想直接看现成电路，可以去<a href="course.html">课程中心</a>挑一节带交互实验的课。</li>
+          <li>从左侧元件库 <b>点击或拖拽</b> 一个元件到中间画布（例如「电阻」）。</li>
+          <li><b>点击一个引脚</b>，再点击另一个引脚，就连好一根导线；导线会自动吸附到 10&nbsp;px 栅格。</li>
+          <li>记得放至少一个「接地」符号——没有接地，仿真器会报错并提示你。</li>
+          <li>点击顶部 <b>▶ 运行</b>。右侧会显示节点电压与支路电流；底部「仪器工作台」可以打开示波器看波形。</li>
+        </ol>
+        <div class="note">第一次玩建议从右侧 AI 助教面板的快捷按钮「搭建 5V LED 电路」或「30 秒亮点体验」开始，一键载入已接好线的电路。</div>
+      </section>
+
+      <section class="guide-section" id="g-tour">
+        <h2>二、界面导览</h2>
+        <ul>
+          <li><b>顶部栏</b>：实验名称、撤销/重做、运行、保存、新建、节点电压/支路电流显示开关、电路检查、适应视图。</li>
+          <li><b>左侧元件库</b>：按「电源与地 / 无源元件 / 二极管 / 三极管与场效应管 / 运算放大器 / 模拟功能 / 数字门 / 触发器 / 数字功能块 / 显示与指示」分组，顶部搜索框可以直接输入元件名。</li>
+          <li><b>中间画布</b>：鼠标滚轮缩放，按住空白处拖动或 Shift/中键拖动平移画布；点选元件或导线后可旋转、翻转、删除。</li>
+          <li><b>右侧面板</b>：三个页签——「项目」（保存、载入、导入导出、30 秒亮点体验）、「属性」（选中元件的参数、电路检查清单、运行后的节点电压表）、「AI 助教」（本地规则问答与快捷提问）。</li>
+          <li><b>底部仪器工作台</b>：示波器 / 万用表 / 波特图 / 逻辑分析仪 / 真值表 / 实验报告。点标题栏右侧「收起」可以把它折叠起来，给画布腾出空间。</li>
+        </ul>
+      </section>
+
+      <section class="guide-section" id="g-build">
+        <h2>三、搭建电路的步骤</h2>
+        <ol>
+          <li><b>放元件</b>：在左侧点击元件，它会放在当前视口中央附近；也可以拖拽到指定位置。默认编号自动生成（R1、C1、Q1…）。</li>
+          <li><b>调方向</b>：选中元件后按 <b>R</b> 旋转 90°，按 <b>F</b> 左右翻转。电压源的「+」端默认在左侧，接入电路前先想好极性。</li>
+          <li><b>连线</b>：点击引脚出现高亮，再点击目标引脚完成连线；导线会显示控制点与网格吸附。如果点空白处再点空白处，则会创建一段悬空的导线，可继续拖拽调整。</li>
+          <li><b>改参数</b>：选中元件后切到右侧「属性」页签，修改阻值/容值/电压等。支持输入 <code>4.7k</code>、<code>10uF</code>、<code>1MEG</code>、<code>2n2</code> 等常见写法。</li>
+          <li><b>检查</b>：点顶部「电路检查」或看属性页签里的 ERC 清单——重点留意「电压源被短路」「没有接地」「引脚悬空」。</li>
+          <li><b>运行</b>：点「运行」。模拟电路默认做直流工作点分析；电路中含有正弦源、脉冲源、时钟、电容、电感、触发器或计时器等动态元件时自动做瞬态分析；在「仪器工作台 → 波特图」里可手动发起交流小信号分析。</li>
+          <li><b>读数</b>：打开「节点电压」后，画布上的节点旁会显示电压徽标；底部仪器台里可看波形、测 Vpp/频率/相位、导出实验报告。</li>
+        </ol>
+        <div class="note">提示：多个接地符号会自动连成同一个节点，不需要用导线把它们连起来。电压源不能直接并联，也不能把「+」和「−」用导线短接。</div>
+      </section>
+
+      <section class="guide-section" id="g-keys">
+        <h2>四、快捷键</h2>
+        <table class="kbd-table">
+          <tr><td><b>R</b></td><td>旋转选中的元件 / 导线选择（每次 90°）</td></tr>
+          <tr><td><b>F</b></td><td>左右翻转选中的元件</td></tr>
+          <tr><td><b>Delete / Backspace</b></td><td>删除选中的元件或导线</td></tr>
+          <tr><td><b>Esc</b></td><td>取消正在进行的连线 / 清除选中</td></tr>
+          <tr><td><b>Ctrl / ⌘ + Z</b></td><td>撤销</td></tr>
+          <tr><td><b>Ctrl / ⌘ + Y</b></td><td>重做</td></tr>
+          <tr><td><b>Ctrl / ⌘ + S</b></td><td>保存到本机浏览器</td></tr>
+          <tr><td><b>Ctrl / ⌘ + D</b></td><td>复制选中元件</td></tr>
+          <tr><td><b>鼠标滚轮</b></td><td>以光标为中心缩放画布</td></tr>
+          <tr><td><b>拖空白 / Shift+拖 / 中键拖</b></td><td>平移画布</td></tr>
+        </table>
+      </section>
+
+      <section class="guide-section" id="g-inst">
+        <h2>五、虚拟仪器台</h2>
+        <h3>示波器</h3>
+        <p>双通道 CRT 风格显示，可选择观察的节点并分别设置每格电压、时基与触发参数。自动量测会给出 Vpp、Vmax、Vmin、Vavg、Vrms、频率、周期、占空比与上升时间；同时显示两通道相位差与 CH1 的 FFT 主要频谱分量。</p>
+        <h3>万用表</h3>
+        <p>直流电压（Vdc）、交流有效值（Vrms）、峰峰值（Vpp）、频率（Hz）与支路直流电流（A）。本质与示波器取同一份仿真结果，只是读数方式不同。</p>
+        <h3>波特图</h3>
+        <p>对所选节点做交流小信号扫描（默认 10 Hz ~ 1 MHz），绘制幅频（dB）与相频（度）曲线，并自动给出低频增益、−3 dB 带宽、单位增益频率与相位裕度。可用于验证共射放大器的带宽、RC 低通/高通滤波器的截止频率。</p>
+        <h3>逻辑分析仪</h3>
+        <p>以阶梯波显示数字信号网络（逻辑门的输入输出、时钟、触发器输出等），便于观察时序关系、计数与分频。</p>
+        <h3>真值表</h3>
+        <p>对组合逻辑电路自动枚举输入组合并逐步计算输出，生成完整真值表。输入数量超过上限或含有时序元件时会提示。</p>
+        <h3>实验报告</h3>
+        <p>一键把当前电路组成、直流工作点、器件电流与功率、瞬态统计量整理成可编辑的报告，并支持打印/另存为 PDF。</p>
+      </section>
+
+      <section class="guide-section" id="g-ai">
+        <h2>六、AI 助教能做什么</h2>
+        <p>右上角「AI 助教」是一个<b>完全在本地运行的规则式助教</b>——不需要联网、不上传任何数据。它擅长：</p>
+        <ul>
+          <li><b>电路检查</b>：读取当前网表，报告错误、警告、节点电压、三极管工作区（截止/放大/饱和）与运放输出电压。</li>
+          <li><b>设计与计算</b>：比如「用 5V 驱动 15mA 的 LED 需要多大电阻」「1kHz 的 RC 低通取多大电容」「−3 倍反相放大器怎么取电阻」——它会给出计算过程并可直接载入对应实验电路。</li>
+          <li><b>理论与实测对比</b>：对比理想公式与当前仿真的波形/工作点差异，并提示可能原因（如运放饱和、晶体管进入饱和区、激励源类型不对等）。</li>
+          <li><b>知识点问答</b>：三极管、运放、二极管、RC、555、逻辑门、触发器、计数器、滤波器、负反馈、稳压、ADC/DAC、共射放大与分压偏置等高频问题的要点回顾。</li>
+        </ul>
+        <p>它<b>不是</b>通用大模型：不会做开放式的自由对话、写小说或翻译；对于超出规则的问题会给出引导性回复。更深入的讲解请阅读 32 节课程。</p>
+      </section>
+
+      <section class="guide-section" id="g-course">
+        <h2>七、课程与实验怎么配合</h2>
+        <ol>
+          <li>在<a href="course.html">课程中心</a>按「模拟电子技术 18 课」或「数字电子技术 14 课」顺序学习；每节课有学习目标、直觉引入、分步推导、公式、常见误区与例题。</li>
+          <li>每节课的「交互实验」直接嵌入了可编辑的电路：先读步骤，再点「重新运行」看自动检查单是否全部通过；想深入观察波形，点「在实验台打开」。</li>
+          <li>「随堂测验」答完后会记录你的成绩与错题；页面底部的「标记为已学」会更新学习进度。</li>
+          <li>在<a href="lab.html">实验室</a>里可以自由搭建，或从「AI 助教 → 30 秒亮点体验」载入示例电路；做过的电路可以用「保存」存到本机浏览器，也能导出 JSON / SVG / PNG / SPICE 网表。</li>
+        </ol>
+      </section>
+
+      <section class="guide-section" id="g-model">
+        <h2>八、模型与精度说明</h2>
+        <ul>
+          <li><b>线性元件</b>：电阻、电容、电感、理想电压/电流源使用精确的线性模型；瞬态分析采用梯形/后向欧拉伴随模型。</li>
+          <li><b>二极管 / LED / 稳压管</b>：指数伏安特性（Shockley 方程）；LED 默认 Is=2e-19、n=2，对应约 1.8–2 V 的导通压降；稳压管在反向击穿区按 Vz 击穿并带串联微分电阻。</li>
+          <li><b>双极型晶体管</b>：Ebers-Moll 型直流模型，带 Early 电压（厄尔利效应）、默认 β=100、Is=1e-14。</li>
+          <li><b>MOS 管</b>：平方律模型（阈值电压、跨导参数、沟道长度调制 λ）。</li>
+          <li><b>运算放大器</b>：直流增益 1e5、增益带宽积 1 MHz、输出限幅约 ±12 V 的宏模型（输入电阻高、输出电阻低），适合教学中的比例/求和/差分/有源滤波电路。</li>
+          <li><b>555 定时器</b>：比较器阈值 1/3 VCC 与 2/3 VCC，带放电管与推挽输出的行为级模型，可做多谐振荡。</li>
+          <li><b>数字器件</b>：逻辑门、D/JK/T 触发器、计数器、移位寄存器、加法器、多路选择器、译码器、ROM/ADC/DAC 等采用理想行为级模型（5 V 逻辑），与模拟网络通过节点电压接口混合仿真。</li>
+          <li><b>误差预期</b>：静态工作点与线性网络通常与手算一致（&lt;1%）；半导体器件的小信号增益取决于模型参数，与真实器件存在百分之几到十几的差异，属于教学级精度的正常范围。</li>
+          <li><b>SPICE 导出</b>：R、C、L、V、I、D、Q、M、SW 等基础元件可导出为文本网表；运放、555 与数字功能块以注释占位，需在外部 SPICE 中自行建模。</li>
+        </ul>
+      </section>
+
+      <section class="guide-section" id="g-faq">
+        <h2>九、常见问题</h2>
+        <div class="faq">
+          <details><summary>为什么点了运行没有波形？</summary><p>当前电路只含直流电源和纯电阻，求解器会只算直流工作点（不是暂态），因此没有随时间变化的波形。加入电容、电感或正弦/脉冲/时钟源后会自动切换到瞬态分析。</p></details>
+          <details><summary>为什么报「电压源两端接在同一节点上」？</summary><p>通常是把电压源的「+」和「−」用导线直接连在了一起，或者某个元件的引脚恰好落在导线上被短接。先看「电路检查」列出的节点信息，再检查导线是否穿过了不该连的引脚。</p></details>
+          <details><summary>为什么接地的引脚显示悬空？</summary><p>接地符号本身就是一个网络；元件引脚必须通过导线接到接地符号的圆点，或者与接地符号处于同一导线端点上。悬空引脚不会报错，但会导致该节点电位不定。</p></details>
+          <details><summary>LED 不亮 / 电流很大怎么办？</summary><p>LED 必须串联限流电阻，且阳极接高电位、阴极接低电位（正向偏置）。看「属性 → 节点电压」或打开示波器确认 LED 两端电压约 1.8–2 V，电流在 5–20 mA。</p></details>
+          <details><summary>三极管为什么没有放大？</summary><p>检查 Q 点：VBE 是否约 0.65–0.7 V（发射结正偏）、VCE 是否大于 0.3 V（集电结反偏，放大区）。如果 VCE 接近 0.1–0.2 V 说明饱和了；如果 VBE 小于 0.6 V 说明截止。可用 AI 助教「检查电路」直接读出工作区。</p></details>
+          <details><summary>课程实验检查项有一个不通过怎么办？</summary><p>实验电路是预置好的，一般无需修改。若未通过，先点「在实验台打开」看波形；如果确实需要改动，可以在嵌入实验里旋转/移动元件或改参数，再点「重新运行」。也可以回到原课程重新打开该实验以恢复默认电路。</p></details>
+          <details><summary>我的电路保存到哪里了？</summary><p>保存到当前浏览器的 localStorage（本机），不会上传。换浏览器或清理站点数据后会丢失，重要电路请用「导出 JSON」或「导出 SVG」备份。</p></details>
+          <details><summary>网站需要联网吗？</summary><p>不需要。它是纯静态的 HTML/CSS/JavaScript，无任何第三方依赖；直接用浏览器打开 index.html 即可使用（本地文件协议下同样可以运行，但建议用本地静态服务器获得最佳体验）。</p></details>
+        </div>
+      </section>
+
+      <section class="guide-section" id="g-data">
+        <h2>十、隐私与数据</h2>
+        <p>CircuitMind 不包含任何统计脚本、远程字体或第三方请求。你的电路项目、课程进度、测验成绩与错题只保存在本机浏览器的 localStorage 中。点击下方按钮可以清空全部学习记录与保存的电路（不可恢复）。</p>
+        <p><button class="btn small danger" id="btn-clear-data" type="button">清除本机学习数据</button></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span>CircuitMind · 模电数电虚拟实验室</span>
+    <span><a href="index.html">首页</a> · <a href="course.html">课程</a> · <a href="lab.html">实验室</a> · <a href="parts.html">器件库</a></span>
+  </div>
+</footer>
+
+<script src="assets/js/core/ns.js"></script>
+<script src="assets/js/core/store.js"></script>
+<script src="assets/js/pages/common.js"></script>
+<script src="assets/js/pages/guide.js"></script>
+</body>
+</html>

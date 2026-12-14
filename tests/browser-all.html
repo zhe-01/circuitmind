@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><title>browser-all</title><link rel="stylesheet" href="../assets/css/main.css"></head>
+<body class="page-lab">
+<div class="topbar"><input id="exp-name" class="exp-name"><div id="toolbar" class="tb-actions"></div></div>
+<div class="workbench">
+  <aside class="palette" id="palette"></aside>
+  <main class="stage"><div id="canvas" class="canvas"><svg class="canvas-svg"><g id="viewport"><g id="layer"></g></g></svg></div><div class="instruments" id="instruments"></div><div class="exp-embed"><div class="ee-canvas" id="ec2"><svg class="canvas-svg"><g id="viewport"><g id="layer"></g></g></svg></div></div></main>
+  <aside class="side" id="side"></aside>
+</div>
+<div id="status" class="status-bar"></div>
+<pre id="dbg"></pre>
+<script src="../assets/js/core/ns.js"></script>
+<script src="../assets/js/core/units.js"></script>
+<script src="../assets/js/core/store.js"></script>
+<script src="../assets/js/engine/devices.js"></script>
+<script src="../assets/js/engine/netlist.js"></script>
+<script src="../assets/js/engine/solver.js"></script>
+<script src="../assets/js/engine/digital.js"></script>
+<script src="../assets/js/engine/measure.js"></script>
+<script src="../assets/js/ui/symbols.js"></script>
+<script src="../assets/js/ui/instruments.js"></script>
+<script src="../assets/js/ui/tutor.js"></script>
+<script src="../assets/js/ui/editor.js"></script>
+<script src="../assets/js/labs/labs.js"></script>
+<script>
+var errs = [];
+window.addEventListener('error', function (e) { errs.push('ERR: ' + e.message + ' @' + (e.filename || '') + ':' + e.lineno); });
+var results = [];
+var currentKey = null;
+var pending = null;
+setTimeout(async function () {
+  var dbg = document.getElementById('dbg');
+  try {
+    var api = CM.Editor.create({
+      canvas: document.getElementById('canvas'), palette: document.getElementById('palette'), side: document.getElementById('side'),
+      instruments: document.getElementById('instruments'), status: document.getElementById('status'), name: document.getElementById('exp-name'), toolbar: document.getElementById('toolbar'),
+      onSim: function (ctx) {
+        var item = { key: currentKey, status: document.getElementById('status').textContent, mode: ctx && ctx.res ? ctx.res.mode : null, checks: [] };
+        try {
+          item.checks = CM.Labs.runChecks(currentKey, ctx).map(function (r) { return (r.ok ? 'OK ' : 'NG ') + r.label + ' | ' + r.detail; });
+        } catch (e) { item.err = e.message; }
+        results.push(item);
+        if (pending) { var p = pending; pending = null; p(); }
+      }
+    });
+    var keys = CM.Labs.order.slice();
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i], d = CM.Labs.get(key);
+      currentKey = key;
+      await new Promise(function (resolve) {
+        pending = resolve;
+        api.load(d.schematic, { name: d.title, run: false });
+        setTimeout(function () { api.run(); }, 20);
+        setTimeout(function () { if (pending === resolve) { pending = null; results.push({ key: key, timeout: true, status: document.getElementById('status').textContent }); resolve(); } }, 4000);
+      });
+    }
+    dbg.textContent = JSON.stringify({ errs: errs, count: results.length, results: results });
+  } catch (e) { dbg.textContent = JSON.stringify({ fatal: e.message + ' ' + e.stack, errs: errs, results: results }); }
+}, 100);
+</script>
+</body></html>

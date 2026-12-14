@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><title>browser-tabs</title><link rel="stylesheet" href="../assets/css/main.css"></head>
+<body class="page-lab">
+<div class="topbar"><input id="exp-name" class="exp-name"><div id="toolbar" class="tb-actions"></div></div>
+<div class="workbench">
+  <aside class="palette" id="palette"></aside>
+  <main class="stage"><div id="canvas" class="canvas"><svg class="canvas-svg"><g id="viewport"><g id="layer"></g></g></svg></div><div class="instruments" id="instruments"></div></main>
+  <aside class="side" id="side"></aside>
+</div>
+<div id="status" class="status-bar"></div>
+<pre id="dbg"></pre>
+<script src="../assets/js/core/ns.js"></script>
+<script src="../assets/js/core/units.js"></script>
+<script src="../assets/js/core/store.js"></script>
+<script src="../assets/js/engine/devices.js"></script>
+<script src="../assets/js/engine/netlist.js"></script>
+<script src="../assets/js/engine/solver.js"></script>
+<script src="../assets/js/engine/digital.js"></script>
+<script src="../assets/js/engine/measure.js"></script>
+<script src="../assets/js/ui/symbols.js"></script>
+<script src="../assets/js/ui/instruments.js"></script>
+<script src="../assets/js/ui/tutor.js"></script>
+<script src="../assets/js/ui/editor.js"></script>
+<script src="../assets/js/labs/labs.js"></script>
+<script>
+var errs = [];
+window.addEventListener('error', function (e) { errs.push('ERR: ' + e.message + ' @' + (e.filename || '') + ':' + e.lineno); });
+var results = [];
+var currentKey = null, pending = null;
+setTimeout(async function () {
+  var dbg = document.getElementById('dbg');
+  try {
+    var instruments = document.getElementById('instruments');
+    var api = CM.Editor.create({ canvas: document.getElementById('canvas'), palette: document.getElementById('palette'), side: document.getElementById('side'), instruments: instruments, status: document.getElementById('status'), name: document.getElementById('exp-name'), toolbar: document.getElementById('toolbar'),
+      onSim: function () { if (pending) { var p = pending; pending = null; p(); } } });
+    var keys = ['ce-amp', 'zener-reg', 'counter4', 'and-gate', 'rc-highpass', 'ne555', 'dec38'];
+    var tabs = ['scope', 'meter', 'bode', 'logic', 'truth', 'report'];
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i], d = CM.Labs.get(key);
+      currentKey = key;
+      await new Promise(function (resolve) {
+        pending = resolve;
+        api.load(d.schematic, { name: d.title, run: false });
+        setTimeout(function () { api.run(); }, 20);
+        setTimeout(function () { if (pending === resolve) { pending = null; resolve(); } }, 4000);
+      });
+      // 逐个切换 tab 并点击其中的主要按钮
+      for (var t = 0; t < tabs.length; t++) {
+        var tab = tabs[t];
+        var btn = instruments.querySelector('[data-itab="' + tab + '"]');
+        if (!btn) { results.push({ key: key, tab: tab, missing: true }); continue; }
+        try { btn.click(); } catch (e) { results.push({ key: key, tab: tab, clickErr: e.message }); continue; }
+        var body = instruments.querySelector('.inst-body');
+        var info = { key: key, tab: tab, len: body ? body.innerHTML.length : 0, text: body ? body.textContent.replace(/\s+/g, ' ').slice(0, 160) : '' };
+        // 点击该 tab 的主按钮（如果有）
+        var action = instruments.querySelector('[data-ibode-run]') || instruments.querySelector('[data-ireport]');
+        if (action) {
+          try { action.click(); info.afterAction = true; var body2 = instruments.querySelector('.inst-body'); info.lenAfter = body2 ? body2.innerHTML.length : 0; } catch (e2) { info.actionErr = e2.message; }
+        }
+        results.push(info);
+      }
+    }
+    dbg.textContent = JSON.stringify({ errs: errs, results: results });
+  } catch (e) { dbg.textContent = JSON.stringify({ fatal: e.message + ' ' + e.stack, errs: errs, results: results }); }
+}, 100);
+</script>
+</body></html>

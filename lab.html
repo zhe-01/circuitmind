@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>电路实验室 · CircuitMind</title>
+  <meta name="description" content="在浏览器里搭建电路、运行仿真、用示波器、万用表、波特图仪与逻辑分析仪测量。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body class="page-lab" data-page="lab">
+<div class="topbar">
+  <a class="brand" href="index.html"><span class="logo">⚡</span><span>CircuitMind<small>模电数电虚拟实验室</small></span></a>
+  <input id="exp-name" class="exp-name" value="未命名实验" maxlength="48" aria-label="实验名称" spellcheck="false">
+  <div class="tb-actions" id="toolbar">
+    <button class="btn tiny ghost" data-act="undo" title="撤销 (Ctrl+Z)">↶ 撤销</button>
+    <button class="btn tiny ghost" data-act="redo" title="重做 (Ctrl+Y)">↷ 重做</button>
+    <button class="btn tiny ghost" data-act="rotate" title="旋转 (R)">旋转</button>
+    <button class="btn tiny ghost" data-act="flip" title="翻转 (F)">翻转</button>
+    <button class="btn tiny ghost" data-act="delete" title="删除 (Del)">删除</button>
+    <span class="divider"></span>
+    <button class="btn small primary" data-act="run">▶ 运行</button>
+    <button class="btn tiny ghost" data-act="save" title="保存 (Ctrl+S)">保存</button>
+    <button class="btn tiny ghost" data-act="new">新建</button>
+    <span data-role="save-state">未保存</span>
+    <button class="btn tiny ghost opt" data-act="toggle-v" title="显示节点电压">节点电压</button>
+    <button class="btn tiny ghost opt" data-act="toggle-i" title="显示支路电流">支路电流</button>
+    <button class="btn tiny ghost opt" data-act="check">电路检查</button>
+    <button class="btn tiny ghost opt" data-act="fit">适应视图</button>
+    <button class="btn tiny ghost opt" data-act="ai">AI 助手</button>
+    <span class="divider opt"></span>
+    <a class="btn tiny ghost" href="course.html">课程</a>
+  </div>
+</div>
+
+<div class="workbench">
+  <aside class="palette" id="palette"></aside>
+  <main class="stage">
+    <div id="canvas" class="canvas">
+      <svg class="canvas-svg" xmlns="http://www.w3.org/2000/svg" aria-label="电路画布"><g id="viewport"><g id="layer"></g></g></svg>
+    </div>
+    <div class="inst-dock" id="inst-dock">
+      <div class="dock-head">
+        <span class="dock-title">⌁ 仪器工作台</span>
+        <span class="dock-spacer"></span>
+        <button class="btn tiny ghost" id="dock-toggle">收起</button>
+      </div>
+      <div class="instruments" id="instruments"></div>
+    </div>
+  </main>
+  <aside class="side" id="side"></aside>
+</div>
+
+<div id="status" class="status-bar info">就绪 — 从左侧拖出元件，点击引脚开始连线</div>
+
+<script src="assets/js/core/ns.js"></script>
+<script src="assets/js/core/units.js"></script>
+<script src="assets/js/core/store.js"></script>
+<script src="assets/js/engine/devices.js"></script>
+<script src="assets/js/engine/netlist.js"></script>
+<script src="assets/js/engine/solver.js"></script>
+<script src="assets/js/engine/digital.js"></script>
+<script src="assets/js/engine/measure.js"></script>
+<script src="assets/js/ui/symbols.js"></script>
+<script src="assets/js/ui/instruments.js"></script>
+<script src="assets/js/ui/tutor.js"></script>
+<script src="assets/js/ui/editor.js"></script>
+<script src="assets/js/labs/labs.js"></script>
+<script src="assets/js/pages/common.js"></script>
+<script src="assets/js/pages/lab.js"></script>
+</body>
+</html>

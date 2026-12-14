@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CircuitMind · 模电数电虚拟实验室</title>
+  <meta name="description" content="零安装的浏览器电路实验室：搭建真实非线性电路，连上万用表与示波器，32 节模电数电课程与 25 个交互实验。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-page="home">
+<div class="landing">
+  <svg id="stars" aria-hidden="true"></svg>
+  <div class="landing-bg" aria-hidden="true"></div>
+  <div class="landing-wrap">
+
+    <div class="landing-nav">
+      <a class="brand" href="index.html"><span class="logo">⚡</span><span>CircuitMind<small>模电数电虚拟实验室</small></span></a>
+      <nav class="site-nav">
+        <a href="course.html">实验课程</a>
+        <a href="guide.html">新手指南</a>
+        <a href="parts.html">器件库</a>
+        <a class="nav-cta" href="lab.html">开始探索</a>
+      </nav>
+      <button class="theme-btn" id="theme-btn" title="切换深浅色" aria-label="切换深浅色">☀</button>
+    </div>
+
+    <div class="wrap">
+      <section class="hero">
+        <div>
+          <h1>让电路，真正流动起来。</h1>
+          <p class="sub">零安装，浏览器打开即用。</p>
+          <p class="sub2">搭建真实非线性电路，连上万用表与示波器，<br>让 AI 助教陪你走懂每一条电流。</p>
+          <div class="cta-row">
+            <a class="btn primary" href="lab.html">开始探索 →</a>
+            <a class="btn ghost" href="lab.html?demo=ce-amp">30 秒亮点体验</a>
+          </div>
+          <div class="stats">
+            <div class="stat"><b id="stat-devices">30</b><span>种电子元件</span></div>
+            <div class="stat"><b id="stat-lessons">32</b><span>节系统课程</span></div>
+            <div class="stat"><b id="stat-labs">25</b><span>个交互实验</span></div>
+            <div class="chips">
+              <span class="chip-tag"><i></i>时域</span>
+              <span class="chip-tag p"><i></i>波特图</span>
+              <span class="chip-tag a"><i></i>数据混合</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="scope-panel">
+          <div class="sp-head">
+            <span><span class="dot"></span>LIVE&nbsp; <b>共射极放大电路</b></span>
+            <span>1 kHz · 增益 ≈ −224</span>
+          </div>
+          <div class="sp-body">
+            <div class="sp-ckt" id="sp-ckt"></div>
+            <div class="sp-scope" id="sp-scope"></div>
+          </div>
+          <div class="sp-tags">
+            <span class="chip-tag">CH1 输入 0.68 V ± 5 mV</span>
+            <span class="chip-tag p">CH2 输出 ≈ 6.2 V，反相 180°</span>
+          </div>
+          <div class="sp-foot">
+            <span class="sp-live"><i></i>双通道示波器 · 自动量测</span>
+            <a href="lesson.html?id=a7">进入实验室 →</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-top"><span class="fc-ico">∿</span><h3>真实物理仿真内核</h3></div>
+          <p>改进节点法（MNA）+ 牛顿迭代求解非线性电路：二极管、三极管、MOS、运放与 555 都按真实模型计算，支持直流工作点、瞬态与交流小信号分析。</p>
+          <a class="fc-link" href="lesson.html?id=a1">从电路基础读起</a>
+        </div>
+        <div class="feature-card">
+          <div class="fc-top"><span class="fc-ico">▦</span><h3>真机级虚拟仪器台</h3></div>
+          <p>双通道示波器、万用表、波特图仪、逻辑分析仪与真值表自动生成；每次仿真自动量测 Vpp、Vrms、频率、相位差与 FFT 频谱。</p>
+          <a class="fc-link" href="lab.html">打开实验室</a>
+        </div>
+        <div class="feature-card">
+          <div class="fc-top"><span class="fc-ico">✦</span><h3>AI 助教与原理诊断</h3></div>
+          <p>内置本地助教：检查电路错误、判断三极管工作区、按你的参数计算限流电阻，还把理论与仿真实测对照起来，一键生成实验报告。</p>
+          <a class="fc-link" href="guide.html">看看它能做什么</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section section-alt" id="subjects">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">COURSES</span>
+          <h2>两门课，一套实验室</h2>
+          <p>每节课都按「目标 → 推导 → 交互实验 → 误区 → 例题 → 测验」组织，公式不是背下来的，是在示波器上看到的。</p>
+        </div>
+        <div class="subject-grid">
+          <div class="card hover subject-card">
+            <span class="sc-badge">模拟电子技术 · <b id="stat-analog">18</b> 节</span>
+            <h3>从一只二极管到完整的放大器</h3>
+            <p>按「器件 → 电路 → 系统」展开，每个公式都配一个能亲手运行的实验。</p>
+            <ul>
+              <li>电路与信号基础</li>
+              <li>一阶 RC 暂态</li>
+              <li>二极管、整流与稳压</li>
+              <li>三极管工作区与 Q 点</li>
+              <li>共射 / 共集 / 共基</li>
+              <li>差分放大与频率响应</li>
+              <li>负反馈与运放运算</li>
+              <li>有源滤波与正弦波振荡</li>
+              <li>功率放大与直流电源</li>
+              <li>555 定时器</li>
+            </ul>
+            <a class="btn small primary" href="course.html?subject=analog">开始模电之旅 →</a>
+          </div>
+          <div class="card hover subject-card purple">
+            <span class="sc-badge">数字电子技术 · <b id="stat-digital">14</b> 节</span>
+            <h3>从门电路到一颗简单的处理器</h3>
+            <p>用逻辑分析仪看时钟与数据，把真值表、卡诺图和时序图一一对应。</p>
+            <ul>
+              <li>数制与编码</li>
+              <li>逻辑代数与卡诺图</li>
+              <li>逻辑门与门电路特性</li>
+              <li>译码器、数据选择器</li>
+              <li>加法器与溢出</li>
+              <li>竞争与冒险</li>
+              <li>触发器与 JK 分频</li>
+              <li>计数器与移位寄存器</li>
+              <li>ADC 与 DAC</li>
+              <li>存储器与综合项目</li>
+            </ul>
+            <a class="btn small primary" href="course.html?subject=digital">开始数电之旅 →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="labs">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">EXPERIMENTS</span>
+          <h2>实验模板：打开就能跑</h2>
+          <p>25 个预设实验覆盖分压、RC、二极管、三极管、运放、555 与数字逻辑；在实验室里可以随意改动、保存和导出。</p>
+        </div>
+        <div class="lab-strip" id="lab-strip"></div>
+        <div style="margin-top:22px"><a class="btn ghost" href="lab.html">进入自由实验室 →</a>&nbsp;&nbsp;<a class="btn ghost" href="course.html">查看全部 32 节课 →</a></div>
+      </div>
+    </div>
+
+    <div class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">HOW IT WORKS</span>
+          <h2>四步，把公式变成波形</h2>
+          <p>不用去实验室预约工位，也不需要安装任何软件。</p>
+        </div>
+        <div class="steps-flow">
+          <div class="card step-card"><h3>选课或选实验</h3><p>从实验模板开始，或跟着课程里每一课的交互实验边学边做。</p></div>
+          <div class="card step-card"><h3>搭电路</h3><p>从左侧拖入元件、点击引脚连线、旋转翻转；电路检查实时提示短路与悬空。</p></div>
+          <div class="card step-card"><h3>运行看波形</h3><p>一键求解直流工作点或瞬态波形，用示波器、万用表、波特图读出数据。</p></div>
+          <div class="card step-card"><h3>对照理论</h3><p>检查单逐条判读，AI 助教解释偏差，实验报告一键导出。</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>准备好把第一只 LED 点亮了吗？</h2>
+          <p>从「电路与信号基础」开始，或者直接进入实验室拖一个电阻。</p>
+        </div>
+        <div>
+          <a class="btn primary" href="course.html">从第一课开始 →</a>&nbsp;&nbsp;
+          <a class="btn ghost" href="lab.html">直接进实验室</a>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="inner">
+        <span>CircuitMind · 模电数电虚拟实验室 · 纯前端离线运行，数据只保存在本机浏览器</span>
+        <span><a href="course.html">课程</a> · <a href="lab.html">实验室</a> · <a href="parts.html">器件库</a> · <a href="guide.html">新手指南</a></span>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<script src="assets/js/core/ns.js"></script>
+<script src="assets/js/core/units.js"></script>
+<script src="assets/js/core/store.js"></script>
+<script src="assets/js/engine/devices.js"></script>
+<script src="assets/js/engine/netlist.js"></script>
+<script src="assets/js/engine/solver.js"></script>
+<script src="assets/js/engine/digital.js"></script>
+<script src="assets/js/engine/measure.js"></script>
+<script src="assets/js/ui/symbols.js"></script>
+<script src="assets/js/ui/tutor.js"></script>
+<script src="assets/js/labs/labs.js"></script>
+<script src="assets/js/course/data-registry.js"></script>
+<script src="assets/js/course/course-analog-1.js"></script>
+<script src="assets/js/course/course-analog-2.js"></script>
+<script src="assets/js/course/course-analog-3.js"></script>
+<script src="assets/js/course/course-digital-1.js"></script>
+<script src="assets/js/course/course-digital-2.js"></script>
+<script src="assets/js/pages/common.js"></script>
+<script src="assets/js/pages/home.js"></script>
+</body>
+</html>

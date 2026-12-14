@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课程中心 · CircuitMind</title>
+  <meta name="description" content="32 节模电数电系统课程：每节课包含推导、例题、测验与可直接运行的交互实验。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="page-main">
+  <div class="crumbs"><a href="index.html">首页</a> / 课程中心</div>
+  <div class="page-head">
+    <h1>课程中心</h1>
+    <p>32 节系统课程：模电 18 节、数电 14 节。每节课都有推导、例题、测验与一个能直接运行的交互实验，学习进度自动保存在本机。</p>
+  </div>
+
+  <div class="course-toolbar">
+    <div class="seg" id="course-seg">
+      <button type="button" data-subject="all" class="active">全部</button>
+      <button type="button" data-subject="analog">模拟电子技术</button>
+      <button type="button" data-subject="digital">数字电子技术</button>
+    </div>
+    <div class="course-progress">
+      <span id="course-prog-text">已完成 0 / 32</span>
+      <div class="progress-bar"><i id="course-prog-bar" style="width:0%"></i></div>
+    </div>
+  </div>
+
+  <div class="lesson-grid" id="lesson-grid"></div>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span>CircuitMind · 模电数电虚拟实验室</span>
+    <span><a href="index.html">首页</a> · <a href="lab.html">实验室</a> · <a href="parts.html">器件库</a> · <a href="guide.html">新手指南</a></span>
+  </div>
+</footer>
+
+<script src="assets/js/core/ns.js"></script>
+<script src="assets/js/core/units.js"></script>
+<script src="assets/js/core/store.js"></script>
+<script src="assets/js/course/data-registry.js"></script>
+<script src="assets/js/course/course-analog-1.js"></script>
+<script src="assets/js/course/course-analog-2.js"></script>
+<script src="assets/js/course/course-analog-3.js"></script>
+<script src="assets/js/course/course-digital-1.js"></script>
+<script src="assets/js/course/course-digital-2.js"></script>
+<script src="assets/js/pages/common.js"></script>
+<script src="assets/js/pages/course.js"></script>
+</body>
+</html>

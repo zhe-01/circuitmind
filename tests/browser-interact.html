@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><title>interact</title></head>
+<body>
+<iframe id="lf" src="../lesson.html?id=a1" style="width:1280px;height:900px"></iframe>
+<iframe id="bf" src="../lab.html?lab=rc-lowpass" style="width:1280px;height:900px"></iframe>
+<pre id="dbg"></pre>
+<script>
+var out = { errs: [] };
+function hook(win, tag) {
+  win.addEventListener('error', function (e) { out.errs.push(tag + ': ' + e.message + ' @' + (e.filename || '') + ':' + e.lineno); });
+}
+setTimeout(function () {
+  try {
+    var lf = document.getElementById('lf').contentWindow, ld = lf.document;
+    hook(lf, 'lesson');
+    // 1) 测验：点错一题 + 点对一题
+    var qs = ld.querySelectorAll('.quiz-q');
+    out.quizCount = qs.length;
+    if (qs.length) {
+      var opts = qs[0].querySelectorAll('.quiz-opt');
+      out.optCount = opts.length;
+      // 点第一个（可能是错的）
+      opts[0].click();
+      out.q0html = qs[0].className;
+      out.q0explainShown = !!qs[0].querySelector('.quiz-explain.show');
+      out.q0optsDisabled = Array.prototype.map.call(opts, function (b) { return b.disabled; });
+    }
+    for (var i = 0; i < qs.length; i++) {
+      var btn = qs[i].querySelector('.quiz-opt:not(.wrong):not(.correct)');
+      if (btn) btn.click();
+    }
+    out.quizResult = (ld.querySelector('.quiz-result') || {}).textContent;
+    // 2) 标记已学
+    var done = ld.querySelector('.done-btn');
+    out.doneText0 = done.textContent;
+    done.click();
+    out.doneText1 = done.textContent;
+    // 3) 例题解答显示
+    var ex = ld.querySelector('#ex-toggle');
+    if (ex) { out.exBefore = !!ld.querySelector('.ex-a').offsetParent; ex.click(); out.exAfter = ld.querySelector('.ex-a').style.display; }
+    // 4) 本地进度
+    out.progress = lf.localStorage.getItem('cm_progress_v1');
+    // 5) lab 页：AI 助教
+    var bf = document.getElementById('bf').contentWindow, bd = bf.document;
+    hook(bf, 'lab');
+    var aiTab = bd.querySelector('[data-act="ai"]');
+    if (aiTab) aiTab.click();
+    var prompts = ['5V 驱动 LED 15mA', '1kHz RC 低通滤波', '增益 -3 倍反相放大', '检查电路与工作区', '理论与实际对比', '555 定时器是什么'];
+    out.ai = [];
+    prompts.forEach(function (p) {
+      try { bf.CM.api.ask(p); var log = bd.querySelector('.chat-log'); out.ai.push(p + ' -> ' + (log ? log.textContent.replace(/\s+/g, ' ').slice(-90) : 'nolog')); } catch (e) { out.ai.push(p + ' !! ' + e.message); }
+    });
+    out.labStatus = (bd.querySelector('#status') || {}).textContent;
+    // 6) 切换元件属性面板、仪器折叠
+    var dt = bd.querySelector('#dock-toggle'); if (dt) { dt.click(); out.dockCollapsed = bd.querySelector('#inst-dock').classList.contains('collapsed'); dt.click(); }
+    // 7) 切换主题
+    var th = bd.querySelector('#theme-btn'); if (th) { th.click(); out.themeAfter = bf.document.body.className; th.click(); }
+  } catch (e) { out.fatal = e.message + ' ' + e.stack; }
+  document.getElementById('dbg').textContent = JSON.stringify(out);
+}, 3500);
+</script>
+</body></html>
