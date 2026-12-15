@@ -15,6 +15,12 @@
 
 推荐浏览器：Chrome / Edge / Firefox 最新版（桌面端体验最佳）。
 
+**新版亮点**
+
+- **流动背景**：首页与各内容页的背景是随鼠标 / 触摸流动的粒子网络（`assets/js/ui/flowbg.js`）——指针附近产生涡流、光带轨迹与粒子连线，空闲时自动巡游；不是静态的星座图案，且遵循 `prefers-reduced-motion`。
+- **工作台视觉升级**：三段式顶栏、常用元件快捷区、双行元件标签（位号 + 参数）、浅蓝导线与节点圆点、黄色电源环、紫色选中态、画布底部胶囊「仪器工作台 / 快照」和右下缩放控件。
+- **移动端适配**：全站响应式（≤860px / ≤640px），导航折叠为汉堡菜单；工作台在手机上改为「元件库抽屉 + 右侧面板抽屉 + 底部可展开仪器台 + 底部悬浮工具栏」，支持**单指拖拽平移画布、双指捏合缩放、引脚大热区点击连线**，绘图区与触控目标针对手指优化。
+
 ## 页面一览
 
 | 页面 | 说明 |
@@ -53,6 +59,8 @@
 - **读结果**：画布上可显示节点电压（2 位有效数字）与主要支路电流；右侧「属性/结果」显示 ERC 检查、节点电压表与电流表、瞬态统计；底部「仪器工作台」看波形与量测。
 - **项目**：右侧「项目」页可保存/载入本项目（浏览器本地存储）、新建、清空、导入/导出 JSON、导出 SVG 原理图、导出 PNG 原理图、复制完整 JSON。导入 JSON 会恢复电路结构。
 - **30 秒亮点体验**：右侧项目页 6 个一键示例（LED 限流 / RC 充放电 / 共射放大 / 反相放大 / 与门 / 计数器）。
+- **手机 / 平板**：点右上「☰」打开项目面板、点「✦」打开 AI 助手、点画布底部「▤ 元件库」打开元件抽屉、点「⌃ 仪器工作台」展开仪器台；顶部「▶ 运行」始终可见。**单指**在画布空白处拖动平移，**双指**捏合缩放；点击元件引脚（触屏上引脚热区已放大）再用手指点目标引脚即可连线；点选元件后用顶部面板的旋转 / 翻转 / 删除，或点右上「适应」让电路自动居中放大。
+- **搜索命令**：桌面端按 `/` 直接聚焦元件搜索框。
 
 ### 虚拟仪器台
 
@@ -94,12 +102,13 @@
 │  └─ js/
 │     ├─ core/  ns.js units.js store.js
 │     ├─ engine/ devices.js netlist.js solver.js digital.js measure.js
-│     ├─ ui/    symbols.js instruments.js tutor.js editor.js
+│     ├─ ui/    symbols.js instruments.js tutor.js editor.js flowbg.js（流动背景）
 │     ├─ course/ data-registry.js course-analog-1..3.js course-digital-1..2.js
 │     ├─ labs/  labs.js
 │     └─ pages/ common.js home.js course.js lesson.js lab.js parts.js guide.js
 ├─ tests/
 │  ├─ test-engine.js test-digital.js test-labs.js
+│  ├─ cdp-shot.js（Node 22+ 无依赖 CDP 截图脚本：桌面/手机视口 + 注入 JS）
 │  ├─ browser-all.html（在浏览器中把 25 个实验跑一遍编辑器全流程）
 │  ├─ browser-tabs.html（仪器台 6 个页签 + 按钮）
 │  └─ browser-interact.html（课程测验/已学/AI 助教 iframe 交互）
@@ -119,6 +128,16 @@ node tests/test-labs.js ce-amp # 只跑某个实验
 ```
 
 浏览器端测试：起本地服务器后，用浏览器打开 `tests/browser-all.html`、`tests/browser-tabs.html`、`tests/browser-interact.html`，等待数秒，结果 JSON 会显示在页面 `<pre id="dbg">` 中（全部 `errs: []`、检查为 `OK`）。
+
+截图验收（可选，Windows 本机 Edge，Node 22+）：
+
+```powershell
+# 用法：node tests/cdp-shot.js <url> <宽> <高> <输出.png> [mobile:1|0] [等待ms]
+node tests/cdp-shot.js "http://127.0.0.1:8765/lab.html?lab=ce-amp" 390 844 lab-mobile.png 1 3000
+# 可在截图前注入 JS（例如打开元件库抽屉）：
+$env:CM_EVAL="document.querySelector('#btn-palette-m').click()"
+node tests/cdp-shot.js "http://127.0.0.1:8765/lab.html?lab=ce-amp" 390 844 lab-pal.png 1 3000
+```
 
 ## 数据与隐私
 

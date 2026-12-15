@@ -8,6 +8,17 @@
     var tb = document.getElementById('theme-btn');
     if (tb) tb.addEventListener('click', C.toggleTheme);
     C.initTheme();
+    var lt = document.getElementById('landing-nav-toggle'), ln = document.getElementById('landing-nav');
+    if (lt && ln) {
+      var setOpen = function (on) {
+        ln.classList.toggle('open', on); lt.classList.toggle('open', on);
+        lt.setAttribute('aria-expanded', on ? 'true' : 'false');
+      };
+      lt.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!ln.classList.contains('open')); });
+      ln.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) setOpen(false); });
+      document.addEventListener('click', function (e) { if (ln.classList.contains('open') && !lt.contains(e.target) && !ln.contains(e.target)) setOpen(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    }
 
     /* 真实统计数字 */
     var devN = Object.keys(E.DEVICES).length;

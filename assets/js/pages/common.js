@@ -54,12 +54,27 @@
     host.innerHTML =
       '<header class="site-header"><div class="inner">' +
       '<a class="brand" href="index.html"><span class="logo">⚡</span><span>CircuitMind<small>模电数电虚拟实验室</small></span></a>' +
-      '<nav class="site-nav">' + links + '<a class="nav-cta" href="lab.html">开始探索 →</a></nav>' +
+      '<nav class="site-nav" id="site-nav">' + links + '<a class="nav-cta" href="lab.html">开始探索 →</a></nav>' +
+      '<button class="nav-toggle" id="nav-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false"><span></span><span></span><span></span></button>' +
       '<button class="theme-btn" id="theme-btn" title="切换深浅色" aria-label="切换深浅色">☀</button>' +
       '</div></header>';
     var b = document.getElementById('theme-btn');
     if (b) b.addEventListener('click', C.toggleTheme);
+    var nav = document.getElementById('site-nav');
+    var tg = document.getElementById('nav-toggle');
+    if (tg && nav) {
+      var setOpen = function (on) {
+        nav.classList.toggle('open', on);
+        tg.classList.toggle('open', on);
+        tg.setAttribute('aria-expanded', on ? 'true' : 'false');
+      };
+      tg.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!nav.classList.contains('open')); });
+      nav.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) setOpen(false); });
+      document.addEventListener('click', function (e) { if (nav.classList.contains('open') && !host.contains(e.target)) setOpen(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    }
     C.applyTheme(C.theme());
+    C.initBackground();
   };
 
   C.query = function (name) {
@@ -69,31 +84,13 @@
     } catch (e) { return null; }
   };
 
-  /* 星座背景：确定性随机，一次生成 */
-  C.initStars = function () {
-    var svg = document.getElementById('stars');
-    if (!svg) return;
-    var W = 1600, H = 900;
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-    var rnd = U.rng(20240607);
-    var pts = [];
-    for (var i = 0; i < 80; i++) pts.push({ x: rnd() * W, y: rnd() * H, r: 0.6 + rnd() * 1.3, o: 0.18 + rnd() * 0.45 });
-    var lines = '';
-    for (var a = 0; a < pts.length; a++) {
-      for (var b = a + 1; b < pts.length; b++) {
-        var dx = pts[a].x - pts[b].x, dy = pts[a].y - pts[b].y;
-        var d = Math.sqrt(dx * dx + dy * dy);
-        if (d < 185 && rnd() < 0.5) {
-          lines += '<line x1="' + pts[a].x.toFixed(1) + '" y1="' + pts[a].y.toFixed(1) + '" x2="' + pts[b].x.toFixed(1) + '" y2="' + pts[b].y.toFixed(1) + '" opacity="' + (0.08 + (1 - d / 185) * 0.2).toFixed(2) + '"/>';
-        }
-      }
+  /* 交互式流动背景（见 ui/flowbg.js）：粒子网络随鼠标/手指流动 */
+  C.initBackground = function () {
+    if (NS.flowbg && NS.flowbg.init && !document.body.classList.contains('page-lab')) {
+      try { NS.flowbg.init(); } catch (e) { console.error('[flowbg]', e); }
     }
-    var dots = pts.map(function (p) {
-      return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + p.r.toFixed(2) + '" opacity="' + p.o.toFixed(2) + '"/>';
-    }).join('');
-    svg.innerHTML = '<g stroke="#7fb6d8" stroke-width="0.8" fill="none">' + lines + '</g><g fill="#9fd8ff">' + dots + '</g>';
   };
+  C.initStars = C.initBackground;
 
   /* 把原理图渲染成可嵌入的缩略 SVG */
   C.thumbSvg = function (sch) {

@@ -2,33 +2,42 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
   <title>电路实验室 · CircuitMind</title>
   <meta name="description" content="在浏览器里搭建电路、运行仿真、用示波器、万用表、波特图仪与逻辑分析仪测量。">
   <link rel="stylesheet" href="assets/css/main.css">
 </head>
 <body class="page-lab" data-page="lab">
-<div class="topbar">
-  <a class="brand" href="index.html"><span class="logo">⚡</span><span>CircuitMind<small>模电数电虚拟实验室</small></span></a>
-  <input id="exp-name" class="exp-name" value="未命名实验" maxlength="48" aria-label="实验名称" spellcheck="false">
-  <div class="tb-actions" id="toolbar">
-    <button class="btn tiny ghost" data-act="undo" title="撤销 (Ctrl+Z)">↶ 撤销</button>
-    <button class="btn tiny ghost" data-act="redo" title="重做 (Ctrl+Y)">↷ 重做</button>
-    <button class="btn tiny ghost" data-act="rotate" title="旋转 (R)">旋转</button>
-    <button class="btn tiny ghost" data-act="flip" title="翻转 (F)">翻转</button>
-    <button class="btn tiny ghost" data-act="delete" title="删除 (Del)">删除</button>
-    <span class="divider"></span>
+<div class="topbar" id="toolbar">
+  <div class="tb-left">
+    <a class="brand" href="index.html" title="返回首页"><span class="logo">⚡</span><span class="brand-text">CircuitMind<small>模电数电虚拟实验室</small></span></a>
+    <input id="exp-name" class="exp-name" value="未命名实验" maxlength="48" aria-label="实验名称" spellcheck="false">
+  </div>
+  <div class="tb-center">
+    <button class="btn tiny ghost tb-ico" data-act="undo" title="撤销 (Ctrl+Z)" aria-label="撤销">↶</button>
+    <button class="btn tiny ghost tb-ico" data-act="redo" title="重做 (Ctrl+Y)" aria-label="重做">↷</button>
     <button class="btn small primary" data-act="run">▶ 运行</button>
-    <button class="btn tiny ghost" data-act="save" title="保存 (Ctrl+S)">保存</button>
-    <button class="btn tiny ghost" data-act="new">新建</button>
-    <span data-role="save-state">未保存</span>
+    <span class="tb-speed" title="仿真步速">1×</span>
+    <span class="tb-time" id="sim-time">t = 0 ms</span>
+    <span class="divider opt"></span>
+    <button class="btn tiny ghost opt" data-act="rotate" title="旋转 (R)">旋转</button>
+    <button class="btn tiny ghost opt" data-act="flip" title="翻转 (F)">翻转</button>
+    <button class="btn tiny ghost opt" data-act="delete" title="删除 (Del)">删除</button>
     <button class="btn tiny ghost opt" data-act="toggle-v" title="显示节点电压">节点电压</button>
     <button class="btn tiny ghost opt" data-act="toggle-i" title="显示支路电流">支路电流</button>
     <button class="btn tiny ghost opt" data-act="check">电路检查</button>
-    <button class="btn tiny ghost opt" data-act="fit">适应视图</button>
-    <button class="btn tiny ghost opt" data-act="ai">AI 助手</button>
-    <span class="divider opt"></span>
-    <a class="btn tiny ghost" href="course.html">课程</a>
+    <button class="btn tiny ghost opt" data-act="fit">适应</button>
+  </div>
+  <div class="tb-right">
+    <span class="check-chip" data-role="check-state" id="check-state">电路检查</span>
+    <span class="save-state" data-role="save-state">未保存</span>
+    <button class="btn tiny ghost tb-lg" data-act="save" title="保存 (Ctrl+S)">保存</button>
+    <button class="btn tiny ghost tb-lg" data-act="new">新建</button>
+    <a class="btn tiny ghost tb-lg" href="course.html">课程</a>
+    <button class="btn tiny ghost tb-ai tb-lg" data-act="ai" title="AI 助手" id="btn-ai-desktop">✦ AI 助手</button>
+    <button class="btn tiny ghost only-m" data-act="ai" title="AI 助手" aria-label="AI 助手">✦</button>
+    <button class="btn tiny ghost only-m" id="btn-menu-m" type="button" title="项目与属性" aria-label="打开面板">☰</button>
   </div>
 </div>
 
@@ -37,17 +46,31 @@
   <main class="stage">
     <div id="canvas" class="canvas">
       <svg class="canvas-svg" xmlns="http://www.w3.org/2000/svg" aria-label="电路画布"><g id="viewport"><g id="layer"></g></g></svg>
+      <button type="button" class="task-chip" id="task-chip" title="实验任务与自动检查"><i></i><span id="task-chip-text">实验任务</span><b>›</b></button>
+      <div class="canvas-bar" id="canvas-bar">
+        <button class="bar-btn only-m" id="btn-palette-m" type="button">▤ 元件库</button>
+        <button class="bar-btn" id="dock-btn" type="button">⌃ 仪器工作台</button>
+        <button class="bar-btn" id="snap-btn" type="button">▣ 快照</button>
+        <button class="bar-btn only-m" id="btn-side-m" type="button">✦ 助手</button>
+      </div>
+      <div class="zoom-ctl" id="zoom-ctl">
+        <button type="button" data-zoom="out" title="缩小" aria-label="缩小">−</button>
+        <span id="zoom-label">100%</span>
+        <button type="button" data-zoom="in" title="放大" aria-label="放大">+</button>
+        <button type="button" data-zoom="fit" title="适应视图" class="zoom-fit">适应</button>
+      </div>
     </div>
     <div class="inst-dock" id="inst-dock">
       <div class="dock-head">
         <span class="dock-title">⌁ 仪器工作台</span>
         <span class="dock-spacer"></span>
-        <button class="btn tiny ghost" id="dock-toggle">收起</button>
+        <button class="btn tiny ghost" id="dock-toggle" type="button">收起</button>
       </div>
       <div class="instruments" id="instruments"></div>
     </div>
   </main>
   <aside class="side" id="side"></aside>
+  <div class="wb-backdrop" id="wb-backdrop"></div>
 </div>
 
 <div id="status" class="status-bar info">就绪 — 从左侧拖出元件，点击引脚开始连线</div>

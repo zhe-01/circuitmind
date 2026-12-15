@@ -58,8 +58,18 @@
     var wiring = null;      /* {x,y,cx,cy} */
     var drag = null;        /* {id, sx, sy, before, moved} */
     var pan = null;         /* {px, py, vx, vy} */
+    var pointers = {};      /* 触屏：pointerId → {x,y}，用于双指捏合 */
+    var pinch = null;       /* {d, k, vx, vy, mx, my} */
     var chatLog = [{ who: 'ai', text: '你好！我是 CircuitMind 本地助教。我了解电路原理图与仿真结果，可以帮你检查电路、给出搭建建议、对比理论与实测。试试右侧的快捷提示，或者直接问我。' }];
     var api = {};
+    function pinTargetAt(e) {
+      var el = e.target && e.target.closest ? e.target.closest('.pin, .pin-hit') : null;
+      if (!el && e.pointerType !== 'mouse') {
+        var u = document.elementFromPoint(e.clientX, e.clientY);
+        if (u && u.closest) el = u.closest('.pin, .pin-hit');
+      }
+      return el;
+    }
 
     /* ---------------- 工具 ---------------- */
     function toast(m) { U.toast(m); }
@@ -153,9 +163,19 @@
       var dev = E.DEVICES[c.type];
       if (!dev) return '';
       if (c.type === 'GND' || c.type === 'VCC') return '';
-      var y = c.y + dev.size[1] / 2 + 12;
-      var txt = (c.label || '') + (fmtValue(c) ? ' · ' + fmtValue(c) : '');
-      return '<text x="' + c.x + '" y="' + y + '" class="comp-label" text-anchor="middle">' + U.escapeHtml(txt) + '</text>';
+      var val = fmtValue(c);
+      var vertical = (c.rot === 90 || c.rot === 270);
+      var hw = (vertical ? dev.size[1] : dev.size[0]) / 2;
+      var hh = (vertical ? dev.size[0] : dev.size[1]) / 2;
+      var h = '';
+      if (vertical) {
+        h += '<text x="' + (c.x - hw - 10) + '" y="' + (c.y - 2) + '" class="comp-label" text-anchor="end">' + U.escapeHtml(c.label || '') + '</text>';
+        if (val) h += '<text x="' + (c.x + hw + 10) + '" y="' + (c.y + 11) + '" class="comp-value" text-anchor="start">' + U.escapeHtml(val) + '</text>';
+      } else {
+        h += '<text x="' + c.x + '" y="' + (c.y - hh - 10) + '" class="comp-label" text-anchor="middle">' + U.escapeHtml(c.label || '') + '</text>';
+        if (val) h += '<text x="' + c.x + '" y="' + (c.y + hh + 16) + '" class="comp-value" text-anchor="middle">' + U.escapeHtml(val) + '</text>';
+      }
+      return h;
     }
     function sceneInner(hit) {
       var h = '';
@@ -164,11 +184,9 @@
         h += '<line x1="' + w.x1 + '" y1="' + w.y1 + '" x2="' + w.x2 + '" y2="' + w.y2 + '" class="wire' + (sel ? ' sel' : '') + '"/>';
         if (hit) h += '<line x1="' + w.x1 + '" y1="' + w.y1 + '" x2="' + w.x2 + '" y2="' + w.y2 + '" class="wire-hit" data-wire="' + i + '"/>';
       });
-      if (hit) {
-        st.wires.forEach(function (w) {
-          h += '<circle cx="' + w.x1 + '" cy="' + w.y1 + '" r="3" class="wire-dot"/><circle cx="' + w.x2 + '" cy="' + w.y2 + '" r="3" class="wire-dot"/>';
-        });
-      }
+      st.wires.forEach(function (w) {
+        h += '<circle cx="' + w.x1 + '" cy="' + w.y1 + '" r="3" class="wire-dot"/><circle cx="' + w.x2 + '" cy="' + w.y2 + '" r="3" class="wire-dot"/>';
+      });
       st.comps.forEach(function (c) {
         h += SY.compSvg(c, { sel: st.sel && st.sel.kind === 'comp' && st.sel.id === c.id });
         h += labelSvg(c);
@@ -232,6 +250,16 @@
       canvas.style.backgroundPosition = st.view.x + 'px ' + st.view.y + 'px';
       var s = 20 * st.view.k;
       canvas.style.backgroundSize = s + 'px ' + s + 'px';
+      var zl = document.getElementById('zoom-label');
+      if (zl) zl.textContent = Math.round(st.view.k * 100) + '%';
+    }
+    function zoomAt(f, mx, my) {
+      var r = canvas.getBoundingClientRect();
+      if (mx == null) { mx = r.width / 2; my = r.height / 2; }
+      var wx = (mx - st.view.x) / st.view.k, wy = (my - st.view.y) / st.view.k;
+      var k2 = U.clamp(st.view.k * f, 0.3, 3);
+      st.view.x = mx - wx * k2; st.view.y = my - wy * k2; st.view.k = k2;
+      draw();
     }
     function fitView() {
       var r = canvas.getBoundingClientRect();
@@ -250,8 +278,14 @@
         minY = Math.min(minY, w.y1, w.y2); maxY = Math.max(maxY, w.y1, w.y2);
       });
       var bw = Math.max(maxX - minX, 120), bh = Math.max(maxY - minY, 80);
-      var k = U.clamp(Math.min((r.width - 80) / bw, (r.height - 140) / bh), 0.35, 1.25);
-      st.view = { x: (r.width - bw * k) / 2 - minX * k, y: Math.max((r.height - 110 - bh * k) / 2, 30) - minY * k, k: k };
+      var padX = r.width < 520 ? 26 : 44;
+      var availW = r.width - padX * 2, availH = r.height - 52 - 22;
+      var k = U.clamp(Math.min(availW / bw, availH / bh), 0.35, 2.2);
+      st.view = {
+        x: (r.width - bw * k) / 2 - minX * k,
+        y: 52 + Math.max((availH - bh * k) / 2, 0) - minY * k,
+        k: k
+      };
       draw();
     }
 
@@ -265,7 +299,17 @@
         (groups[g] = groups[g] || []).push(type);
       });
       var order = E.GROUPS && E.GROUPS.length ? E.GROUPS : Object.keys(groups);
-      var h = '<div class="pal-head"><div class="pal-search"><input type="text" id="pal-filter" placeholder="搜索元件 / 类型" autocomplete="off"></div></div><div class="pal-scroll">';
+      var h = '<div class="pal-head"><div class="pal-title-row"><span class="pal-title">元件库</span><button class="drawer-close pal-close" type="button" aria-label="关闭元件库" title="关闭">✕</button></div><div class="pal-search"><input type="text" id="pal-filter" placeholder="搜索元件 / 命令" autocomplete="off"><kbd class="pal-kbd">/</kbd></div></div><div class="pal-scroll">';
+      var quick = ['VDC', 'R', 'C', 'GND'];
+      h += '<div class="pal-quick"><div class="pal-quick-title">常用</div><div class="pal-quick-row">';
+      quick.forEach(function (t) {
+        var d = E.DEVICES[t]; if (!d) return;
+        var QW = d.size[0] / 2 + 20, QH = d.size[1] / 2 + 12;
+        h += '<button class="pal-q" type="button" data-type="' + t + '" title="' + U.escapeHtml(d.name) + '">' +
+          '<svg viewBox="' + (-QW) + ' ' + (-QH) + ' ' + (2 * QW) + ' ' + (2 * QH) + '" aria-hidden="true">' + SY.draw(t) + '</svg>' +
+          '<em>' + U.escapeHtml(d.short || d.name) + '</em></button>';
+      });
+      h += '</div></div>';
       order.forEach(function (g) {
         if (!groups[g] || !groups[g].length) return;
         h += '<div class="pal-group" data-group="' + U.escapeHtml(g) + '"><h4>' + U.escapeHtml(g) + '</h4><div class="pal-grid">';
@@ -306,6 +350,16 @@
         b.addEventListener('dragstart', function (e) {
           e.dataTransfer.setData('text/plain', 'cm:' + b.getAttribute('data-type'));
           e.dataTransfer.effectAllowed = 'copy';
+        });
+      });
+      U.qsa('.pal-q', paletteEl).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var type = b.getAttribute('data-type');
+          var r = canvas.getBoundingClientRect();
+          var wx = (r.width / 2 - st.view.x) / st.view.k + (countOf(type) % 3 - 1) * 90;
+          var wy = (r.height / 2 - 60 - st.view.y) / st.view.k + (countOf(type) % 2) * 40;
+          addComp(type, wx, wy);
+          b.blur();
         });
       });
     }
@@ -381,6 +435,22 @@
 
     /* ---------------- 画布交互 ---------------- */
     function onDown(e) {
+      if (e.pointerType === 'touch' && e.pointerId != null) {
+        pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var ids = Object.keys(pointers);
+        if (ids.length >= 2) {
+          drag = null; pan = null;
+          if (wiring) { wiring = null; draw(); }
+          var a = pointers[ids[0]], b = pointers[ids[1]];
+          var cr = canvas.getBoundingClientRect();
+          pinch = {
+            d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), k: st.view.k, vx: st.view.x, vy: st.view.y,
+            mx: (a.x + b.x) / 2 - cr.left, my: (a.y + b.y) / 2 - cr.top
+          };
+          e.preventDefault();
+          return;
+        }
+      }
       if (e.button === 1 || (e.button === 0 && e.shiftKey)) {
         pan = { px: e.clientX, py: e.clientY, vx: st.view.x, vy: st.view.y };
         e.preventDefault();
@@ -388,7 +458,7 @@
       }
       if (e.button !== 0) return;
       var w = toWorld(e);
-      var pinEl = e.target.closest ? e.target.closest('.pin') : null;
+      var pinEl = pinTargetAt(e);
       var compEl = e.target.closest ? e.target.closest('.comp') : null;
       var wireEl = e.target.closest ? e.target.closest('[data-wire]') : null;
 
@@ -429,8 +499,29 @@
       }
       st.sel = null;
       draw(); renderSide();
+      if (e.pointerType !== 'mouse') {
+        pan = { px: e.clientX, py: e.clientY, vx: st.view.x, vy: st.view.y };
+        e.preventDefault();
+      }
     }
     function onMove(e) {
+      if (e.pointerType === 'touch' && e.pointerId != null && pointers[e.pointerId]) {
+        pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      }
+      if (pinch) {
+        var pids = Object.keys(pointers);
+        if (pids.length >= 2) {
+          var pa = pointers[pids[0]], pb = pointers[pids[1]];
+          var pd = Math.max(1, Math.hypot(pa.x - pb.x, pa.y - pb.y));
+          var pr = canvas.getBoundingClientRect();
+          var pmx = (pa.x + pb.x) / 2 - pr.left, pmy = (pa.y + pb.y) / 2 - pr.top;
+          var pk = U.clamp(pinch.k * pd / pinch.d, 0.3, 3);
+          var pwx = (pinch.mx - pinch.vx) / pinch.k, pwy = (pinch.my - pinch.vy) / pinch.k;
+          st.view.k = pk; st.view.x = pmx - pwx * pk; st.view.y = pmy - pwy * pk;
+          updateView();
+        }
+        return;
+      }
       if (pan) {
         st.view.x = pan.vx + (e.clientX - pan.px);
         st.view.y = pan.vy + (e.clientY - pan.py);
@@ -451,7 +542,7 @@
         return;
       }
       if (wiring) {
-        var pinEl = e.target.closest ? e.target.closest('.pin') : null;
+        var pinEl = pinTargetAt(e);
         var x = snap(w.x), y = snap(w.y);
         if (pinEl) {
           var pc = compById(pinEl.getAttribute('data-id'));
@@ -462,7 +553,11 @@
         draw();
       }
     }
-    function onUp() {
+    function onUp(e) {
+      if (e && e.pointerType === 'touch' && e.pointerId != null) {
+        delete pointers[e.pointerId];
+        if (pinch) { if (Object.keys(pointers).length < 2) pinch = null; return; }
+      }
       if (pan) { pan = null; return; }
       if (drag) {
         if (drag.moved) {
@@ -685,13 +780,27 @@
       if (vBtn) vBtn.classList.toggle('active', st.showV);
       var iBtn = toolbarEl.querySelector('[data-act="toggle-i"]');
       if (iBtn) iBtn.classList.toggle('active', st.showI);
+      var chk = toolbarEl.querySelector('[data-role="check-state"]');
+      if (chk) {
+        var errN = st.net && st.net.errors ? st.net.errors.length : 0;
+        if (st.net) {
+          chk.textContent = errN ? '电路检查：' + errN + ' 个错误' : '电路检查通过';
+          chk.classList.toggle('bad', errN > 0);
+        } else { chk.textContent = '电路检查'; chk.classList.remove('bad'); }
+      }
+      var tm = toolbarEl.querySelector('#sim-time');
+      if (tm) {
+        if (st.res && st.res.mode === 'tran' && st.res.t && st.res.t.length) tm.textContent = 't = ' + U.formatSI(st.res.t[st.res.t.length - 1], 's', 2);
+        else tm.textContent = st.res ? 'DC 工作点' : 't = 0 ms';
+      }
       if (nameEl && document.activeElement !== nameEl) nameEl.value = st.name;
     }
     function sideTabs() {
       return '<div class="side-tabs">' +
         '<button data-stab="project" class="' + (st.sideTab === 'project' ? 'active' : '') + '">项目</button>' +
         '<button data-stab="props" class="' + (st.sideTab === 'props' ? 'active' : '') + '">属性 / 结果</button>' +
-        '<button data-stab="ai" class="' + (st.sideTab === 'ai' ? 'active' : '') + '">AI 助手</button></div>';
+        '<button data-stab="ai" class="' + (st.sideTab === 'ai' ? 'active' : '') + '">AI 助手</button>' +
+        '<button class="drawer-close side-close" type="button" aria-label="关闭面板" title="关闭">✕</button></div>';
     }
     function projectHTML() {
       var list = S.list();
@@ -1045,6 +1154,7 @@
     canvas.addEventListener('pointerdown', onDown);
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onUp);
     canvas.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('dragover', function (e) { e.preventDefault(); });
     canvas.addEventListener('drop', function (e) {
@@ -1058,7 +1168,16 @@
     });
     document.addEventListener('keydown', function (e) {
       var t = e.target;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) {
+        if (e.key === 'Escape' && t.id === 'pal-filter') { t.blur(); }
+        return;
+      }
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        var pf = null;
+        try { pf = paletteEl && paletteEl.querySelector('#pal-filter'); } catch (err) { pf = null; }
+        if (pf) { e.preventDefault(); if (paletteEl) paletteEl.classList.add('open'); pf.focus(); }
+        return;
+      }
       var mod = e.ctrlKey || e.metaKey;
       if (mod && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
       if (mod && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); redo(); return; }
@@ -1110,6 +1229,10 @@
     api.save = save;
     api.act = act;
     api.fitView = fitView;
+    api.zoomBy = function (f) {
+      var r = canvas.getBoundingClientRect();
+      zoomAt(f, r.width / 2, r.height / 2);
+    };
     api.state = st;
     api.draw = draw;
     api.ask = sendAI;

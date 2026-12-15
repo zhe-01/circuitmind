@@ -10,7 +10,7 @@
   }
   function l(x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" class="sym-line"/>'; }
   function rect(x, y, w, h, r) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 0) + '" class="sym-body"/>'; }
-  function circle(cx, cy, r) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" class="sym-body"/>'; }
+  function circle(cx, cy, r, cls) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" class="' + (cls || 'sym-body') + '"/>'; }
   function text(x, y, s, cls) { return '<text x="' + x + '" y="' + y + '" class="' + (cls || 'sym-text') + '" text-anchor="middle" dominant-baseline="middle">' + s + '</text>'; }
   function poly(pts) { return '<polygon points="' + pts + '" class="sym-body"/>'; }
   function path(d) { return '<path d="' + d + '" class="sym-body"/>'; }
@@ -61,13 +61,13 @@
       case 'VCC':
         s = l(0, 0, 0, -6) + l(-10, -6, 10, -6) + text(0, -15, 'VCC', 'sym-text'); break;
       case 'VDC':
-        s = circle(0, 0, 18) + l(-5, -7, 5, -7) + l(0, -12, 0, -2) + l(-5, 7, 5, 7); break;
+        s = circle(0, 0, 18, 'sym-body sym-src') + l(-5, -7, 5, -7) + l(0, -12, 0, -2) + l(-5, 7, 5, 7); break;
       case 'VSIN':
-        s = circle(0, 0, 18) + path('M-11,2 Q-5.5,-9 0,2 T11,2'); break;
+        s = circle(0, 0, 18, 'sym-body sym-src') + path('M-11,2 Q-5.5,-9 0,2 T11,2'); break;
       case 'VPULSE':
-        s = circle(0, 0, 18) + path('M-11,6 L-11,-6 L-4,-6 L-4,6 L4,6 L4,-6 L11,-6'); break;
+        s = circle(0, 0, 18, 'sym-body sym-src') + path('M-11,6 L-11,-6 L-4,-6 L-4,6 L4,6 L4,-6 L11,-6'); break;
       case 'IDC':
-        s = circle(0, 0, 18) + l(-6, 0, 7, 0) + path('M3,-5 L8,0 L3,5 Z'); break;
+        s = circle(0, 0, 18, 'sym-body sym-src') + l(-6, 0, 7, 0) + path('M3,-5 L8,0 L3,5 Z'); break;
       case 'R':
         s = rect(-28, -10, 56, 20, 0); break;
       case 'C':
@@ -143,9 +143,10 @@
     if (!dev) return '';
     var tf = 'translate(' + c.x + ',' + c.y + ') rotate(' + (c.rot || 0) + ') scale(' + (c.flip ? -1 : 1) + ',1)';
     var s = '<g class="comp' + (opts.sel ? ' sel' : '') + '" data-id="' + c.id + '" transform="' + tf + '">' + SY.draw(c.type);
-    /* 引脚命中区 */
+    /* 引脚命中区（小圆点用于显示；触屏另有更大的透明命中圆 .pin-hit） */
     dev.pins.forEach(function (p) {
       s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="6" class="pin" data-pin="' + p.name + '" data-id="' + c.id + '"/>';
+      s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="15" class="pin-hit" data-pin="' + p.name + '" data-id="' + c.id + '"/>';
     });
     s += '</g>';
     return s;
