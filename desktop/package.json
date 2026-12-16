@@ -1,0 +1,60 @@
+{
+  "name": "flowcircuit-desktop",
+  "version": "1.0.0",
+  "description": "流光电路 · 模电数电虚拟实验室（Windows 桌面版）",
+  "author": "zhe-01 <3199636747@qq.com>",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "sync": "node sync-app.js",
+    "start": "electron .",
+    "dist": "node sync-app.js && electron-builder --win nsis --x64",
+    "dist:portable": "node sync-app.js && electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^38.8.6",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.flowcircuit.desktop",
+    "productName": "流光电路",
+    "executableName": "FlowCircuit",
+    "copyright": "Copyright © 2026 FlowCircuit",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "app/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "artifactName": "FlowCircuit-Setup-${version}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "流光电路",
+      "uninstallDisplayName": "流光电路",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "artifactName": "FlowCircuit-Setup-${version}.${ext}"
+    }
+  }
+}

@@ -140,6 +140,16 @@ $env:CM_EVAL="document.querySelector('#btn-palette-m').click()"
 node tests/cdp-shot.js "http://127.0.0.1:8765/lab.html?lab=ce-amp" 390 844 lab-pal.png 1 3000
 ```
 
+## 桌面版（Windows 安装包，可离线使用）
+
+整个网站是纯静态页面，本身就能离线打开；项目另附 Electron 桌面外壳，安装后双击图标即可像本地软件一样使用，无需浏览器、无需联网。
+
+- **安装包**：`desktop/dist/FlowCircuit-Setup-1.0.0.exe`（NSIS 安装向导，支持自定义安装目录、桌面/开始菜单快捷方式；约 98 MB）。
+- **重新构建**：`cd desktop && npm install && npm run dist`（Node 22+；Electron 38.8.6 + electron-builder 26）。`sync-app.js` 会把 6 个页面与 `assets/` 同步到 `desktop/app/`，再打进 asar。
+- **开发运行**：`cd desktop && npm start`。
+- **应用行为**：窗口 1440×900，只加载本地页面；外部链接交给系统浏览器；导出文件走系统“另存为”；F12 开发者工具、F5 刷新。
+- **注意**：安装包未做代码签名，首次运行如出现 SmartScreen 提示，点“更多信息 → 仍要运行”即可；适用于 Windows 10/11 x64。
+
 ## 数据与隐私
 
 - 所有数据（项目、学习进度、测验成绩、错题本、主题设置）都只存在当前浏览器的 `localStorage` 中，不会上传到任何服务器。

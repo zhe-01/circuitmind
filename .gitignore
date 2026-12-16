@@ -11,3 +11,7 @@ node_modules/
 tests/shots/
 tests/shots*/
 *.log
+
+# 桌面打包生成物（desktop/app 由 sync-app.js 生成，desktop/dist 为安装包输出）
+desktop/app/
+desktop/dist/
