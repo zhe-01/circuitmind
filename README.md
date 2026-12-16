@@ -1,4 +1,4 @@
-# CircuitMind · 模电数电虚拟实验室
+# 流光电路 · 模电数电虚拟实验室
 
 一个零依赖、纯静态、可离线使用的"模拟电子技术 + 数字电子技术"学习网站：真实电路仿真内核、真机级虚拟仪器台、本地 AI 助教、32 节系统课程与 25 个可运行的交互动实验。
 
@@ -18,6 +18,7 @@
 **新版亮点**
 
 - **流动背景**：首页与各内容页的背景是随鼠标 / 触摸流动的粒子网络（`assets/js/ui/flowbg.js`）——指针附近产生涡流、光带轨迹与粒子连线，空闲时自动巡游；不是静态的星座图案，且遵循 `prefers-reduced-motion`。
+- **流光指针**：鼠标移动时指针后拖出青紫渐变的流光尾迹与星屑火花，点击迸发一圈涟漪；悬停在按钮、卡片、链接、表单项上时，元素边框出现沿轮廓环流的流光与琥珀色光点，内部泛起跟随指针的柔光（`assets/js/ui/cursorfx.js`，叠加在全屏透明 canvas 上，不拦截任何交互，深浅主题配色自适应）。
 - **工作台视觉升级**：三段式顶栏、常用元件快捷区、双行元件标签（位号 + 参数）、浅蓝导线与节点圆点、黄色电源环、紫色选中态、画布底部胶囊「仪器工作台 / 快照」和右下缩放控件。
 - **移动端适配**：全站响应式（≤860px / ≤640px），导航折叠为汉堡菜单；工作台在手机上改为「元件库抽屉 + 右侧面板抽屉 + 底部可展开仪器台 + 底部悬浮工具栏」，支持**单指拖拽平移画布、双指捏合缩放、引脚大热区点击连线**，绘图区与触控目标针对手指优化。
 
@@ -73,7 +74,7 @@
 
 ### 导出格式
 
-- 项目 JSON（`format: circuitmind-project`，可直接再次导入）。
+- 项目 JSON（`format: flowcircuit-project`，可直接再次导入）。
 - SPICE 子集（`.cir`）：R/L/C/V/I/D/Q/M/开关/LED/稳压管 等用标准语句映射；运放/555/数字功能块以注释占位（只保证可读与基本子电路可仿真）。
 - SVG / PNG 原理图（PNG 是浏览器端把 SVG 转成位图后下载）。
 
@@ -102,13 +103,13 @@
 │  └─ js/
 │     ├─ core/  ns.js units.js store.js
 │     ├─ engine/ devices.js netlist.js solver.js digital.js measure.js
-│     ├─ ui/    symbols.js instruments.js tutor.js editor.js flowbg.js（流动背景）
+│     ├─ ui/    symbols.js instruments.js tutor.js editor.js flowbg.js（流动背景）cursorfx.js（流光指针）
 │     ├─ course/ data-registry.js course-analog-1..3.js course-digital-1..2.js
 │     ├─ labs/  labs.js
 │     └─ pages/ common.js home.js course.js lesson.js lab.js parts.js guide.js
 ├─ tests/
 │  ├─ test-engine.js test-digital.js test-labs.js
-│  ├─ cdp-shot.js（Node 22+ 无依赖 CDP 截图脚本：桌面/手机视口 + 注入 JS）
+│  ├─ cdp-shot.js（Node 22+ 无依赖 CDP 截图脚本：桌面/手机视口 + 注入 JS + CM_MOUSE 真实鼠标轨迹）
 │  ├─ browser-all.html（在浏览器中把 25 个实验跑一遍编辑器全流程）
 │  ├─ browser-tabs.html（仪器台 6 个页签 + 按钮）
 │  └─ browser-interact.html（课程测验/已学/AI 助教 iframe 交互）

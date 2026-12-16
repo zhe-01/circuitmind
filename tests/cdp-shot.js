@@ -65,6 +65,15 @@ function done(code) {
     } catch (e) { console.log('EVAL2-ERR', e.message); }
     await new Promise(r => setTimeout(r, 700));
   }
+  if (process.env.CM_MOUSE) {
+    /* 模拟真实鼠标轨迹: "x1,y1;x2,y2;..."，用于验证流光指针与悬停光边 */
+    const pts = process.env.CM_MOUSE.split(';').map(s => s.split(',').map(Number));
+    for (const p of pts) {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p[0], y: p[1], button: 'none', buttons: 0 });
+      await new Promise(r => setTimeout(r, 16));
+    }
+    await new Promise(r => setTimeout(r, 40));
+  }
   const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   fs.writeFileSync(out, Buffer.from(shot.data, 'base64'));
   if (logs.length) console.log(logs.join('\n'));

@@ -53,7 +53,7 @@
     }).join('');
     host.innerHTML =
       '<header class="site-header"><div class="inner">' +
-      '<a class="brand" href="index.html"><span class="logo">⚡</span><span>CircuitMind<small>模电数电虚拟实验室</small></span></a>' +
+      '<a class="brand" href="index.html"><span class="logo">⚡</span><span>流光电路<small>模电数电虚拟实验室</small></span></a>' +
       '<nav class="site-nav" id="site-nav">' + links + '<a class="nav-cta" href="lab.html">开始探索 →</a></nav>' +
       '<button class="nav-toggle" id="nav-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false"><span></span><span></span><span></span></button>' +
       '<button class="theme-btn" id="theme-btn" title="切换深浅色" aria-label="切换深浅色">☀</button>' +
@@ -88,6 +88,9 @@
   C.initBackground = function () {
     if (NS.flowbg && NS.flowbg.init && !document.body.classList.contains('page-lab')) {
       try { NS.flowbg.init(); } catch (e) { console.error('[flowbg]', e); }
+    }
+    if (NS.cursorfx && NS.cursorfx.init) {
+      try { NS.cursorfx.init(); } catch (e) { console.error('[cursorfx]', e); }
     }
   };
   C.initStars = C.initBackground;

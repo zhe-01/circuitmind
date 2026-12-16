@@ -389,7 +389,7 @@
 
   function buildReport(c) {
     var net = c.net, res = c.res, sch = ed && ed.getSchematic ? ed.getSchematic() : { components: [], wires: [] };
-    var h = '<h2>CircuitMind 电路实验报告</h2>';
+    var h = '<h2>流光电路 电路实验报告</h2>';
     h += '<p class="rep-meta">生成时间：' + new Date().toLocaleString('zh-CN') + '　|　项目：' + U.escapeHtml(ed && ed.getName ? ed.getName() : '未命名实验') + '</p>';
     if (!net || !res) return '<p>尚未运行仿真。</p>';
     h += '<h3>1. 电路组成</h3><table class="rep-table"><tr><th>编号</th><th>器件</th><th>参数</th></tr>';

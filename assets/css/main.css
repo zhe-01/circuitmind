@@ -1,5 +1,5 @@
 /* ============================================================
-   CircuitMind · 模电数电虚拟实验室 · 全站样式
+   流光电路 · 模电数电虚拟实验室 · 全站样式
    ============================================================ */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -1051,3 +1051,10 @@ body.theme-light .vbadge, body.theme-light .ibadge { stroke: #f7faff; }
   .btn.tiny { min-height: 30px; }
   .side-tabs button { min-height: 42px; }
 }
+
+/* ---------- 流光指针特效层（canvas 由 ui/cursorfx.js 创建） ---------- */
+.cursor-fx {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 9999; display: block;
+}
+@media print { .cursor-fx { display: none; } }

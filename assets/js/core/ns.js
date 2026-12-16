@@ -1,4 +1,4 @@
-/* CircuitMind 教学电路实验室 —— 命名空间与通用工具
+/* 流光电路 教学电路实验室 —— 命名空间与通用工具
  * 采用 classic script + 全局命名空间，保证直接双击 index.html（file://）也能运行。
  */
 (function (root) {

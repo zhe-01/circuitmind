@@ -1,4 +1,4 @@
-/* CircuitMind 原理图编辑器：画布、元件库、属性、仿真、导出、AI 助教 */
+/* 流光电路 原理图编辑器：画布、元件库、属性、仿真、导出、AI 助教 */
 (function (root) {
   'use strict';
   var NS = (root.CM = root.CM || {});
@@ -60,7 +60,7 @@
     var pan = null;         /* {px, py, vx, vy} */
     var pointers = {};      /* 触屏：pointerId → {x,y}，用于双指捏合 */
     var pinch = null;       /* {d, k, vx, vy, mx, my} */
-    var chatLog = [{ who: 'ai', text: '你好！我是 CircuitMind 本地助教。我了解电路原理图与仿真结果，可以帮你检查电路、给出搭建建议、对比理论与实测。试试右侧的快捷提示，或者直接问我。' }];
+    var chatLog = [{ who: 'ai', text: '你好！我是 流光电路 本地助教。我了解电路原理图与仿真结果，可以帮你检查电路、给出搭建建议、对比理论与实测。试试右侧的快捷提示，或者直接问我。' }];
     var api = {};
     function pinTargetAt(e) {
       var el = e.target && e.target.closest ? e.target.closest('.pin, .pin-hit') : null;
@@ -690,7 +690,7 @@
     }
     function safeName() { return (st.name || '未命名实验').replace(/[\\/:*?"<>|]/g, '_'); }
     function exportJSON() {
-      var data = { format: 'circuitmind-project', version: 1, name: st.name, components: st.comps, wires: st.wires };
+      var data = { format: 'flowcircuit-project', version: 1, name: st.name, components: st.comps, wires: st.wires };
       download(safeName() + '.json', JSON.stringify(data, null, 2), 'application/json');
     }
     function exportSVG() {
@@ -723,7 +723,7 @@
     }
     function exportSpice() {
       var net = buildNetlist();
-      var lines = ['* CircuitMind SPICE netlist — ' + st.name, '* generated ' + new Date().toISOString()];
+      var lines = ['* 流光电路 SPICE netlist — ' + st.name, '* generated ' + new Date().toISOString()];
       function nn(id) { if (!id) return '0'; var nm = CI.netName(net, id).replace(/[^A-Za-z0-9_]/g, '_'); return nm + '_' + id; }
       function ref(el) { return el.id.replace(/[^A-Za-z0-9_]/g, ''); }
       var models = {};
@@ -1041,7 +1041,7 @@
         case 'export-png': exportPNG(); break;
         case 'export-spice': exportSpice(); break;
         case 'import-json': if (fileInput) fileInput.click(); break;
-        case 'copy-json': U.copyText(JSON.stringify({ format: 'circuitmind-project', version: 1, name: st.name, components: st.comps, wires: st.wires })).then(function () { toast('已复制 JSON 到剪贴板'); }); break;
+        case 'copy-json': U.copyText(JSON.stringify({ format: 'flowcircuit-project', version: 1, name: st.name, components: st.comps, wires: st.wires })).then(function () { toast('已复制 JSON 到剪贴板'); }); break;
         case 'toggle-v': st.showV = !st.showV; draw(); break;
         case 'toggle-i': st.showI = !st.showI; draw(); break;
         case 'ai': st.sideTab = 'ai'; renderSide(); break;
@@ -1119,7 +1119,7 @@
       st.undo = []; st.redo = []; st.sel = null; wiring = null; drag = null;
       st.res = null; st.sim = null; st.net = null;
       st.dirty = false;
-      chatLog = [{ who: 'ai', text: '你好！我是 CircuitMind 本地助教。我了解电路原理图与仿真结果，可以帮你检查电路、给出搭建建议、对比理论与实测。' }];
+      chatLog = [{ who: 'ai', text: '你好！我是 流光电路 本地助教。我了解电路原理图与仿真结果，可以帮你检查电路、给出搭建建议、对比理论与实测。' }];
       CI.clearResults();
       setStatus('ok', '已载入：' + st.name);
       renderPalette();

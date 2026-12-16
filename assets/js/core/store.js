@@ -61,7 +61,7 @@
     },
     importJSON: function (text) {
       var o = JSON.parse(text);
-      if (!o || !Array.isArray(o.components)) throw new Error('不是有效的 CircuitMind 项目 JSON');
+      if (!o || !Array.isArray(o.components)) throw new Error('不是有效的 流光电路 项目 JSON');
       o.id = o.id && !S.open(o.id) ? o.id : undefined;
       return o;
     },

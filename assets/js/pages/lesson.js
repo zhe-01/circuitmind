@@ -20,7 +20,7 @@
       return;
     }
 
-    document.title = les.title + ' · CircuitMind';
+    document.title = les.title + ' · 流光电路';
     if (crumb) crumb.textContent = les.title;
 
     var isDig = les.subject === 'digital';

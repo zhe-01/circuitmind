@@ -6,6 +6,9 @@
   function init() {
     function $(s) { return document.querySelector(s); }
     if (!$('#canvas') || !NS.Editor) return;
+    if (NS.cursorfx && NS.cursorfx.init) {
+      try { NS.cursorfx.init(); } catch (e) { console.error('[cursorfx]', e); }
+    }
 
     var paletteEl = $('#palette'), sideEl = $('#side'), backdrop = $('#wb-backdrop');
     var dock = $('#inst-dock');
@@ -51,7 +54,7 @@
       onSim: function (ctx, ed) {
         var chip = $('#task-chip-text');
         if (chip) chip.textContent = ed.getName();
-        document.title = (ed.getName() || '电池实验室') + ' · CircuitMind';
+        document.title = (ed.getName() || '电池实验室') + ' · 流光电路';
       }
     });
     root.CM.api = api;
@@ -145,11 +148,11 @@
     var nameEl = $('#exp-name');
     if (nameEl) {
       nameEl.addEventListener('change', function () {
-        document.title = (nameEl.value || '电路实验室') + ' · CircuitMind';
+        document.title = (nameEl.value || '电路实验室') + ' · 流光电路';
         var ct = $('#task-chip-text'); if (ct) ct.textContent = nameEl.value || '实验任务';
       });
     }
-    document.title = (api.getName() || '电路实验室') + ' · CircuitMind';
+    document.title = (api.getName() || '电路实验室') + ' · 流光电路';
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

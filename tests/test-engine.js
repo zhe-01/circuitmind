@@ -1,4 +1,4 @@
-/* CircuitMind 引擎自测：node tests/test-engine.js */
+/* 流光电路 引擎自测：node tests/test-engine.js */
 'use strict';
 const fs = require('fs');
 const path = require('path');
